@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BYNAD DRINK | Kasir Online</title>
+<meta name="theme-color" content="#f7e5ec">
+<style>
+:root{--pink:#f7e5ec;--pink2:#efcbd9;--ink:#633d50;--accent:#b85f83;--cream:#fffaf7;--muted:#896f7b;--line:#f0dce4;--green:#26734d;--red:#a33d50}
+*{box-sizing:border-box}body{margin:0;background:#fffafc;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--pink);padding:22px 16px 18px;border-bottom:1px solid var(--line)}
+.wrap{max-width:900px;margin:auto;padding:16px}
+h1{margin:0;font-size:27px;letter-spacing:1px}header p{margin:5px 0 0;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;margin:12px 0;box-shadow:0 3px 14px #633d5008}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--cream);border:1px solid var(--line);border-radius:13px;padding:12px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:20px;margin-top:5px}
+button,input,select{font:inherit}button{border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}button.secondary{background:#f5e8ee;color:var(--ink);border:1px solid var(--line)}button.danger{background:#a33d50}button:disabled{opacity:.45;cursor:not-allowed}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink);margin:5px 0 10px}
+label{font-size:13px;color:var(--muted)}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.tabs button.active{background:var(--ink)}
+.menuitem,.stockrow,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.menuitem:last-child,.stockrow:last-child,.line:last-child{border:0}
+.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 11px}
+.pill{display:inline-block;background:#f8eaf0;padding:4px 9px;border-radius:99px;font-size:12px}
+.muted{color:var(--muted);font-size:12px}.total{font-size:23px;font-weight:800;color:var(--accent)}
+.hidden{display:none!important}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}.right{text-align:right}
+.notice{padding:10px;border-radius:10px;background:#eef8f1;color:var(--green);margin:8px 0}.error{background:#fff0f1;color:var(--red)}
+#auth{max-width:440px;margin:35px auto}.footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>BYNAD DRINK</h1><p>ONLINE CASHIER · PINK CREAM</p></div></header>
+<main class="wrap">
+<section id="auth" class="card">
+<h2>Masuk ke BYNAD DRINK</h2>
+<p class="muted">Gunakan email dan kata sandi akun toko.</p>
+<label>Email</label><input id="email" type="email" placeholder="nama@email.com" autocomplete="username">
+<label>Kata sandi</label><input id="password" type="password" placeholder="Minimal 6 karakter" autocomplete="current-password">
+<div class="row"><button id="loginBtn">Masuk</button><button id="signupBtn" class="secondary">Daftar pemilik</button></div>
+<div id="authMsg" class="muted"></div>
+</section>
+<section id="app" class="hidden">
+<div class="row" style="justify-content:space-between"><div><b id="welcome">Halo!</b><div class="muted" id="roleText"></div></div><button id="logoutBtn" class="secondary">Keluar</button></div>
+<div class="stats">
+<div class="stat"><small>Omzet hari ini</small><strong id="todayRevenue">Rp0</strong></div>
+<div class="stat"><small>Laba kotor hari ini</small><strong id="todayProfit">Rp0</strong></div>
+<div class="stat"><small>Gelas terjual hari ini</small><strong id="todayQty">0</strong></div>
+<div class="stat"><small>Jumlah transaksi</small><strong id="todayTx">0</strong></div>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="kasir">Kasir</button><button data-tab="stok">Stok</button><button data-tab="laporan">Laporan</button><button data-tab="akun" id="accountTab">Akun</button>
+</nav>
+<section id="tab-kasir" class="card">
+<h2>Kasir & Pesanan</h2><div id="products"></div>
+<h3>Keranjang</h3><div id="cart"><p class="muted">Belum ada pesanan.</p></div>
+<div class="row"><div><label>Metode pembayaran</label><select id="payment"><option>Tunai</option><option>Transfer</option><option>QRIS</option></select></div><div><label>Uang diterima (tunai)</label><input id="paid" type="number" min="0" placeholder="Nominal"></div></div>
+<div class="line"><b>Total</b><span class="total" id="cartTotal">Rp0</span></div>
+<div class="line"><span>Kembalian</span><b id="change">Rp0</b></div>
+<button id="checkout" style="width:100%">Simpan transaksi</button><div id="saleMsg"></div>
+</section>
+<section id="tab-stok" class="card hidden">
+<h2>Persediaan</h2><p class="muted">Stok awal sesuai data yang diberikan. Stok cup dan sedotan otomatis berkurang 1 setiap gelas terjual. Takaran bahan minuman perlu diatur setelah resep diketahui.</p>
+<div id="stockList"></div>
+<h3>Tambah / koreksi stok</h3><label>Bahan</label><select id="stockItem"><option value="cup">Cup (pcs)</option><option value="straw">Sedotan (pcs)</option><option value="thai_tea">Bahan Thai Tea (satuan belum ditentukan)</option><option value="green_tea">Bahan Green Tea (satuan belum ditentukan)</option><option value="milk">Susu (liter)</option><option value="ice">Es batu (kg)</option></select>
+<label>Jumlah yang ditambahkan</label><input id="stockAmount" type="number" min="0" step="0.01" value="1">
+<button id="addStock">Tambah stok</button><div id="stockMsg"></div>
+</section>
+<section id="tab-laporan" class="card hidden">
+<h2>Laporan Penjualan</h2><div class="row"><div><label>Dari tanggal</label><input type="date" id="dateFrom"></div><div><label>Sampai tanggal</label><input type="date" id="dateTo"></div></div>
+<button id="loadReport">Tampilkan laporan</button>
+<div class="stats" style="margin-top:12px">
+<div class="stat"><small>Omzet</small><strong id="reportRevenue">Rp0</strong></div><div class="stat"><small>Modal produk</small><strong id="reportCost">Rp0</strong></div><div class="stat"><small>Laba kotor</small><strong id="reportProfit">Rp0</strong></div><div class="stat"><small>Gelas terjual</small><strong id="reportQty">0</strong></div>
+</div><h3 style="margin-top:18px">Riwayat transaksi</h3><div id="history"></div>
+<p class="muted">Laba kotor = omzet dikurangi modal Rp5.000 per gelas. Belum termasuk biaya operasional lain.</p>
+</section>
+<section id="tab-akun" class="card hidden">
+<h2>Pengguna toko</h2><p class="muted">Pemilik dapat membuat akun karyawan dari menu Authentication di dashboard Supabase, lalu menetapkan perannya melalui tabel profiles. Panduan ada di file PETUNJUK.md.</p>
+<div id="userInfo"></div>
+</section>
+</section>
+</main>
+<div class="footer">BYNAD DRINK · Fresh drinks, happy moments</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="ISI_URL_PROJECT_SUPABASE";
+const SUPABASE_ANON_KEY="ISI_ANON_PUBLIC_KEY";
+const ready=SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length>20;
+const $=id=>document.getElementById(id), rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+let db=null,user=null,profile=null,products=[],cart=[];
+const initialStock=[["cup","Cup","pcs",100],["straw","Sedotan","pcs",100],["thai_tea","Bahan Thai Tea","satuan belum ditentukan",1],["green_tea","Bahan Green Tea","satuan belum ditentukan",1],["milk","Susu","liter",1],["ice","Es batu","kg",1]];
+function msg(id,text,error=false){$(id).innerHTML=`<div class="${error?'notice error':'notice'}">${text}</div>`}
+function today(){return new Date().toISOString().slice(0,10)}
+async function init(){
+ if(!ready){$("authMsg").innerHTML='<div class="notice error">Website belum dihubungkan ke database. Ikuti PETUNJUK.md untuk mengisi URL dan anon key Supabase terlebih dahulu.</div>';return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const {data:{session}}=await db.auth.getSession(); if(session) await enter(session.user);
+ db.auth.onAuthStateChange((_event,session)=>{if(session) enter(session.user);else showAuth()});
+}
+function showAuth(){$("auth").classList.remove("hidden");$("app").classList.add("hidden")}
+async function enter(u){
+ user=u;
+ const {data:p,error}=await db.from("profiles").select("*").eq("id",u.id).single();
+ if(error||!p){$("authMsg").textContent="Profil belum tersedia. Hubungi pemilik toko.";return}
+ profile=p; $("auth").classList.add("hidden");$("app").classList.remove("hidden");
+ $("welcome").textContent="Halo, "+(p.display_name||u.email);$("roleText").textContent=p.role==="owner"?"Akses pemilik":"Akses karyawan";
+ $("accountTab").classList.toggle("hidden",p.role!=="owner");
+ $("userInfo").textContent=`Email: ${u.email} · Peran: ${p.role}`;
+ await loadProducts();await loadStock();await loadToday();
+}
+$("signupBtn").onclick=async()=>{if(!ready)return;const {error}=await db.auth.signUp({email:$("email").value,password:$("password").value});$("authMsg").textContent=error?error.message:"Pendaftaran dikirim. Periksa email jika konfirmasi diaktifkan."};
+$("loginBtn").onclick=async()=>{if(!ready){$("authMsg").textContent="Lengkapi konfigurasi Supabase di file website dahulu.";return}const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});$("authMsg").textContent=error?error.message:"Sedang masuk..."};
+$("logoutBtn").onclick=()=>db.auth.signOut();
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["kasir","stok","laporan","akun"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="laporan")loadReport()});
+async function loadProducts(){const {data,error}=await db.from("products").select("*").eq("active",true).order("name");if(error){msg("saleMsg",error.message,true);return}products=data||[];renderProducts()}
+function renderProducts(){$("products").innerHTML=products.map(p=>`<div class="menuitem"><div><b>${p.name}</b><div class="muted">${rupiah(p.price)} · Modal ${rupiah(p.cost)}</div></div><button onclick="addCart('${p.id}')">Tambah</button></div>`).join("")}
+window.addCart=id=>{const p=products.find(x=>x.id===id);const line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id,name:p.name,price:p.price,cost:p.cost,qty:1});renderCart()}
+function renderCart(){const total=cart.reduce((s,x)=>s+x.price*x.qty,0);$("cart").innerHTML=cart.length?cart.map(x=>`<div class="menuitem"><div><b>${x.name}</b><div class="muted">${rupiah(x.price)} × ${x.qty}</div></div><div class="qty"><button class="secondary" onclick="changeQty('${x.id}',-1)">−</button><b>${x.qty}</b><button class="secondary" onclick="changeQty('${x.id}',1)">+</button></div></div>`).join(""):'<p class="muted">Belum ada pesanan.</p>';$("cartTotal").textContent=rupiah(total);const paid=Number($("paid").value||0);$("change").textContent=rupiah(Math.max(0,paid-total))}
+window.changeQty=(id,n)=>{const x=cart.find(x=>x.id===id);if(x)x.qty+=n;cart=cart.filter(x=>x.qty>0);renderCart()};
+$("paid").oninput=renderCart;
+$("checkout").onclick=async()=>{
+ if(!cart.length)return msg("saleMsg","Keranjang masih kosong.",true);
+ const total=cart.reduce((s,x)=>s+x.price*x.qty,0),method=$("payment").value,paid=method==="Tunai"?Number($("paid").value||0):total;
+ if(paid<total)return msg("saleMsg","Uang diterima belum cukup.",true);
+ const items=cart.map(x=>({product_id:x.id,product_name:x.name,qty:x.qty,unit_price:x.price,unit_cost:x.cost}));
+ const {data,error}=await db.rpc("create_sale",{p_payment_method:method,p_paid:paid,p_items:items});
+ if(error)return msg("saleMsg",error.message,true);
+ cart=[];$("paid").value="";renderCart();msg("saleMsg","Transaksi berhasil disimpan. Kembalian: "+rupiah(paid-total));await loadStock();await loadToday();
+};
+async function loadStock(){const {data,error}=await db.from("inventory").select("*").order("item_key");if(error)return msg("stockMsg",error.message,true);$("stockList").innerHTML=data.map(x=>`<div class="stockrow"><span>${x.item_name}<div class="muted">${x.unit}</div></span><b>${x.quantity}</b></div>`).join("")}
+$("addStock").onclick=async()=>{const key=$("stockItem").value,qty=Number($("stockAmount").value);if(!(qty>0))return msg("stockMsg","Masukkan jumlah lebih dari nol.",true);const {error}=await db.rpc("adjust_inventory",{p_item_key:key,p_delta:qty});if(error)return msg("stockMsg",error.message,true);msg("stockMsg","Stok berhasil ditambahkan.");await loadStock()};
+async function loadToday(){const d=today();const {data,error}=await db.from("sales").select("id,total,cost_total,created_at").gte("created_at",d+"T00:00:00").lt("created_at",d+"T23:59:59.999");if(error)return;const rows=data||[];$("todayRevenue").textContent=rupiah(rows.reduce((s,x)=>s+x.total,0));$("todayProfit").textContent=rupiah(rows.reduce((s,x)=>s+x.total-x.cost_total,0));$("todayQty").textContent=rows.reduce((s,x)=>s+x.total_qty,0);$("todayTx").textContent=rows.length}
+async function loadReport(){const from=$("dateFrom").value||today(),to=$("dateTo").value||today();const {data,error}=await db.from("sales").select("*").gte("created_at",from+"T00:00:00").lte("created_at",to+"T23:59:59.999").order("created_at",{ascending:false});if(error)return;$("reportRevenue").textContent=rupiah(data.reduce((s,x)=>s+x.total,0));$("reportCost").textContent=rupiah(data.reduce((s,x)=>s+x.cost_total,0));$("reportProfit").textContent=rupiah(data.reduce((s,x)=>s+x.total-x.cost_total,0));$("reportQty").textContent=data.reduce((s,x)=>s+x.total_qty,0);$("history").innerHTML=data.length?data.map(x=>`<div class="menuitem"><div><b>${new Date(x.created_at).toLocaleString("id-ID")}</b><div class="muted">${x.total_qty} gelas · ${x.payment_method}</div></div><b>${rupiah(x.total)}</b></div>`).join(""):'<p class="muted">Belum ada transaksi pada periode ini.</p>'}
+$("loadReport").onclick=loadReport;
+$("dateFrom").value=today();$("dateTo").value=today();
+init();
+</script>
+</body></html>
