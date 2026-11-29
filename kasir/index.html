@@ -202,7 +202,7 @@ $("print").onclick=()=>{
  window.print();
 };
 
-$("addCustom").onclick=()=>{addItem($("customName").value);$("customName").value=""};
+$("addCustom").onclick=()=>{const n=$("customName").value.trim().replace(/\s+/g," ");if(!n)return;if(!/^[A-Za-z0-9 .,&()/+-]{1,60}$/.test(n))return note("Nama menu hanya boleh huruf, angka, spasi, dan tanda . , & ( ) / + -","error");addItem(n);$("customName").value=""};
 $("customName").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$("addCustom").click()}};
 $("paid").oninput=render;$("payment").onchange=render;
 
