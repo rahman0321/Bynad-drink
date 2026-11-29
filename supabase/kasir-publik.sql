@@ -18,12 +18,26 @@ create table if not exists public.kasir_transactions (
 );
 
 alter table public.kasir_transactions enable row level security;
-revoke all on public.kasir_transactions from anon;
+revoke all on public.kasir_transactions from public, anon, authenticated;
 grant select on public.kasir_transactions to authenticated;
 
+-- Cek peran pemilik dari tabel profiles yang sudah ada (tanpa mengubah sistem login).
+create or replace function public.kasir_is_owner()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'owner');
+$$;
+revoke all on function public.kasir_is_owner() from public, anon;
+grant execute on function public.kasir_is_owner() to authenticated;
+
 drop policy if exists "Pengguna toko dapat melihat transaksi kasir" on public.kasir_transactions;
-create policy "Pengguna toko dapat melihat transaksi kasir"
-  on public.kasir_transactions for select to authenticated using (true);
+drop policy if exists "Hanya pemilik dapat melihat transaksi kasir" on public.kasir_transactions;
+create policy "Hanya pemilik dapat melihat transaksi kasir"
+  on public.kasir_transactions for select to authenticated using (public.kasir_is_owner());
 
 -- Daftar nama menu aktif untuk halaman kasir (tanpa harga modal).
 create or replace function public.kasir_menu()
