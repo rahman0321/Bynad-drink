@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasir | BYNAD DRINK</title>
+<meta name="description" content="Halaman kasir BYNAD DRINK. Semua minuman Rp10.000.">
+<meta name="theme-color" content="#f7e5ec">
+<style>
+:root{--pink:#f7e5ec;--pink2:#efcbd9;--ink:#633d50;--accent:#b85f83;--cream:#fffaf7;--muted:#7d6370;--line:#f0dce4;--green:#26734d;--red:#a33d50}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--pink);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:24px;letter-spacing:1px}
+header p{margin:2px 0 0;color:var(--muted);font-size:12px;letter-spacing:1.5px}
+h2{font-size:17px;margin:0 0 12px}
+.badge{background:white;border:1px solid var(--pink2);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:650}
+.layout{display:flex;flex-direction:column;gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 3px 14px #633d500a}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--cream);color:var(--ink);border:1px solid var(--line);padding:14px;border-radius:14px;min-height:78px}
+.menu button:hover,.menu button:focus-visible{border-color:var(--accent);background:#fdf1f5}
+.menu b{font-size:15px}.menu span{font-size:13px;color:var(--accent);font-weight:650}
+button,input,select{font:inherit}
+button{border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b85f8355;outline-offset:2px}
+button.secondary{background:#f5e8ee;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--muted);margin-top:10px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);margin-top:4px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.line:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{padding:5px 11px;min-width:36px}
+.qty input{width:56px;text-align:center;margin:0;padding:6px}
+.muted{color:var(--muted);font-size:13px}
+.sum{background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:12px}
+.total{font-size:24px;font-weight:800;color:var(--accent)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{padding:6px 10px;font-size:13px}
+.actions{display:flex;gap:8px;margin-top:14px}.actions button{flex:1}
+.notice{padding:10px 12px;border-radius:11px;background:#eef8f1;color:var(--green);margin-top:10px;font-size:14px}
+.notice.error{background:#fff0f1;color:var(--red)}
+.notice.warn{background:#fff7e8;color:#7a5414}
+.hidden{display:none!important}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.footer a{color:var(--accent)}
+#receipt{display:none}
+@media(min-width:780px){.layout{flex-direction:row;align-items:flex-start}.layout>.card:first-child{flex:1.2}.layout>.card:last-child{flex:1;position:sticky;top:16px}.menu{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{
+ @page{size:58mm auto;margin:3mm}
+ body{background:white}
+ header,main,.footer{display:none!important}
+ #receipt{display:block;font:12px/1.4 "Courier New",monospace;color:black;width:52mm}
+ #receipt .c{text-align:center}#receipt .r{display:flex;justify-content:space-between;gap:6px}
+ #receipt hr{border:0;border-top:1px dashed black;margin:6px 0}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+ <div><h1>BYNAD DRINK</h1><p>KASIR · PINK CREAM</p></div>
+ <span class="badge">Semua minuman Rp10.000</span>
+</div></header>
+
+<main class="wrap">
+ <div id="setupMsg"></div>
+ <div class="layout">
+  <section class="card" aria-labelledby="menuTitle">
+   <h2 id="menuTitle">Pilih Menu</h2>
+   <div id="menu" class="menu" aria-live="polite"></div>
+   <label for="customName">Menu lain</label>
+   <div class="actions" style="margin-top:4px">
+    <input id="customName" maxlength="60" placeholder="Nama minuman" style="margin:0;flex:2">
+    <button id="addCustom" class="secondary">Tambah</button>
+   </div>
+  </section>
+
+  <section class="card" aria-labelledby="cartTitle">
+   <h2 id="cartTitle">Keranjang</h2>
+   <div id="cart"></div>
+   <div class="sum">
+    <div class="line"><span>Jumlah gelas</span><b id="totalQty">0</b></div>
+    <div class="line"><b>Total pembayaran</b><span class="total" id="total">Rp0</span></div>
+   </div>
+   <label for="payment">Metode pembayaran</label>
+   <select id="payment"><option>Tunai</option><option>Transfer</option><option>QRIS</option></select>
+   <div id="cashBox">
+    <label for="paid">Uang diterima</label>
+    <input id="paid" type="number" inputmode="numeric" min="0" step="500" placeholder="Contoh: 50000">
+    <div class="quick" id="quick"></div>
+   </div>
+   <div class="sum"><div class="line"><span>Kembalian</span><b id="change">Rp0</b></div></div>
+   <div class="actions">
+    <button id="process">Proses transaksi</button>
+    <button id="print" class="secondary" disabled>Cetak struk</button>
+   </div>
+   <div id="msg" role="status" aria-live="polite"></div>
+  </section>
+ </div>
+</main>
+
+<div class="footer">BYNAD DRINK · Fresh drinks, happy moments · <a href="/">Masuk pemilik</a></div>
+<div id="receipt" aria-hidden="true"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://oaahveihevvysvedbwgf.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_W86zh9rV1mdlGfcji_fvYA_7jT3104Q";
+const PRICE=10000, QUEUE_KEY="bynad_kasir_pending";
+const DEFAULT_MENU=["Thai Tea","Green Tea"];
+const $=id=>document.getElementById(id);
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const db=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
+let menu=[...DEFAULT_MENU], cart=[], lastReceipt=null, busy=false;
+
+function note(text,type=""){$("msg").innerHTML=`<div class="notice ${type}">${esc(text)}</div>`}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16))}
+const totals=()=>{const qty=cart.reduce((s,x)=>s+x.qty,0);return{qty,total:qty*PRICE}};
+const isCash=()=>$("payment").value==="Tunai";
+const paidValue=()=>isCash()?Math.max(0,Math.floor(Number($("paid").value)||0)):totals().total;
+
+function renderMenu(){
+ $("menu").innerHTML=menu.map((n,i)=>`<button type="button" data-i="${i}" aria-label="Tambah ${esc(n)} ke keranjang"><b>${esc(n)}</b><span>${rupiah(PRICE)}</span></button>`).join("");
+ $("menu").querySelectorAll("button").forEach(b=>b.onclick=()=>addItem(menu[b.dataset.i]));
+}
+function addItem(name){
+ name=String(name||"").trim().slice(0,60); if(!name)return;
+ const line=cart.find(x=>x.name.toLowerCase()===name.toLowerCase());
+ if(line)line.qty=Math.min(100,line.qty+1);else cart.push({name,qty:1});
+ render();
+}
+function render(){
+ $("cart").innerHTML=cart.length?cart.map((x,i)=>`<div class="line"><div><b>${esc(x.name)}</b><div class="muted">${rupiah(PRICE)} × ${x.qty} = ${rupiah(PRICE*x.qty)}</div></div>
+  <div class="qty"><button type="button" class="secondary" data-a="dec" data-i="${i}" aria-label="Kurangi ${esc(x.name)}">−</button>
+  <input type="number" min="0" max="100" value="${x.qty}" data-i="${i}" aria-label="Jumlah ${esc(x.name)}">
+  <button type="button" class="secondary" data-a="inc" data-i="${i}" aria-label="Tambah ${esc(x.name)}">+</button></div></div>`).join("")
+  :'<p class="muted">Belum ada pesanan. Pilih menu di samping.</p>';
+ $("cart").querySelectorAll("button").forEach(b=>b.onclick=()=>{const x=cart[b.dataset.i];x.qty=Math.max(0,Math.min(100,x.qty+(b.dataset.a==="inc"?1:-1)));cart=cart.filter(c=>c.qty>0);render()});
+ $("cart").querySelectorAll("input").forEach(inp=>inp.onchange=()=>{cart[inp.dataset.i].qty=Math.max(0,Math.min(100,Math.floor(Number(inp.value)||0)));cart=cart.filter(c=>c.qty>0);render()});
+ const {qty,total}=totals();
+ $("totalQty").textContent=qty;$("total").textContent=rupiah(total);
+ $("cashBox").classList.toggle("hidden",!isCash());
+ $("change").textContent=rupiah(Math.max(0,paidValue()-total));
+ const opts=[...new Set([total,20000,50000,100000].filter(v=>v>=total&&v>0))].sort((a,b)=>a-b);
+ $("quick").innerHTML=total?opts.map(v=>`<button type="button" class="secondary" data-v="${v}">${v===total?"Uang pas":rupiah(v)}</button>`).join(""):"";
+ $("quick").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("paid").value=b.dataset.v;render()});
+ $("process").disabled=busy||!qty;
+}
+
+const getQueue=()=>{try{return JSON.parse(localStorage.getItem(QUEUE_KEY))||[]}catch{return[]}};
+const setQueue=q=>localStorage.setItem(QUEUE_KEY,JSON.stringify(q));
+async function saveRemote(tx){
+ if(!db)throw new Error("Koneksi database belum siap.");
+ const {data,error}=await db.rpc("kasir_create_sale",{p_client_ref:tx.client_ref,p_payment_method:tx.payment_method,p_paid:tx.paid,p_items:tx.items.map(i=>({name:i.name,qty:i.qty}))});
+ if(error)throw error;
+ return Array.isArray(data)?data[0]:data;
+}
+const isSetupError=e=>/kasir_create_sale|function|schema cache|PGRST202|42883|permission|Failed to fetch|NetworkError|Koneksi/i.test((e&&(e.message||e.code))||"")||e?.code==="PGRST202";
+async function syncQueue(){
+ const q=getQueue(); if(!q.length){$("setupMsg").innerHTML="";return}
+ const left=[];
+ for(const tx of q){try{await saveRemote(tx)}catch(e){left.push(tx)}}
+ setQueue(left);
+ $("setupMsg").innerHTML=left.length?`<div class="notice warn">${left.length} transaksi tersimpan di perangkat ini dan akan dikirim otomatis ke database. Jangan hapus data browser sebelum terkirim.</div>`:`<div class="notice">Semua transaksi tertunda berhasil dikirim ke database.</div>`;
+}
+
+$("process").onclick=async()=>{
+ const {qty,total}=totals();
+ if(!qty)return note("Keranjang masih kosong.","error");
+ const paid=paidValue();
+ if(paid<total)return note("Uang diterima belum cukup. Kurang "+rupiah(total-paid)+".","error");
+ busy=true;render();$("process").textContent="Menyimpan...";
+ const tx={client_ref:uuid(),payment_method:$("payment").value,paid,items:cart.map(x=>({name:x.name,qty:x.qty,unit_price:PRICE,subtotal:x.qty*PRICE})),total_qty:qty,total,change:paid-total,created_at:new Date().toISOString()};
+ try{
+  const saved=await saveRemote(tx);
+  lastReceipt={...tx,receipt_no:saved?.receipt_no||"",created_at:saved?.created_at||tx.created_at,pending:false};
+  note("Transaksi berhasil disimpan"+(lastReceipt.receipt_no?" ("+lastReceipt.receipt_no+")":"")+". Kembalian: "+rupiah(tx.change)+".");
+ }catch(e){
+  if(!isSetupError(e)){busy=false;$("process").textContent="Proses transaksi";render();return note(e.message||"Transaksi gagal disimpan.","error")}
+  setQueue([...getQueue(),tx]);
+  lastReceipt={...tx,receipt_no:"TERTUNDA-"+tx.client_ref.slice(0,4).toUpperCase(),pending:true};
+  note("Database belum dapat dihubungi, transaksi disimpan sementara di perangkat ini dan akan dikirim otomatis. Kembalian: "+rupiah(tx.change)+".","warn");
+  syncQueue();
+ }
+ cart=[];$("paid").value="";busy=false;$("process").textContent="Proses transaksi";$("print").disabled=false;render();
+};
+
+$("print").onclick=()=>{
+ if(!lastReceipt)return;
+ const r=lastReceipt,d=new Date(r.created_at);
+ $("receipt").innerHTML=`<div class="c"><b>BYNAD DRINK</b><br>Fresh drinks, happy moments</div><hr>
+ <div>${esc(r.receipt_no)}</div><div>${d.toLocaleString("id-ID")}</div><hr>
+ ${r.items.map(i=>`<div>${esc(i.name)}</div><div class="r"><span>${i.qty} x ${rupiah(PRICE)}</span><span>${rupiah(i.qty*PRICE)}</span></div>`).join("")}<hr>
+ <div class="r"><b>Total</b><b>${rupiah(r.total)}</b></div>
+ <div class="r"><span>${esc(r.payment_method)}</span><span>${rupiah(r.paid)}</span></div>
+ <div class="r"><span>Kembalian</span><span>${rupiah(r.change)}</span></div><hr>
+ <div class="c">Terima kasih!</div>`;
+ window.print();
+};
+
+$("addCustom").onclick=()=>{const n=$("customName").value.trim().replace(/\s+/g," ");if(!n)return;if(!/^[A-Za-z0-9 .,&()/+-]{1,60}$/.test(n))return note("Nama menu hanya boleh huruf, angka, spasi, dan tanda . , & ( ) / + -","error");addItem(n);$("customName").value=""};
+$("customName").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$("addCustom").click()}};
+$("paid").oninput=render;$("payment").onchange=render;
+
+async function loadMenu(){
+ if(!db)return;
+ const {data,error}=await db.rpc("kasir_menu");
+ if(!error&&Array.isArray(data)&&data.length){menu=[...new Set(data.map(x=>x.name).filter(Boolean))];renderMenu()}
+}
+renderMenu();render();loadMenu();syncQueue();
+window.addEventListener("online",syncQueue);
+setInterval(syncQueue,60000);
+</script>
+</body>
+</html>
